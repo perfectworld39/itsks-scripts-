@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>itskS.scripts.games</title>
+  <style>
+    :root {
+      --bg: #0c0d0e;
+      --header-bg: #121417;
+      --card-bg: #16181d;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --accent-green: #22c55e;
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #3b82f6;
+      --danger-red: #ef4444;
+      --yt-red: #ff0000;
+      --category-blue: #38bdf8;
+      --border: #23272f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    body.locked {
+      overflow: hidden;
+    }
+
+    /* Post Verification Gate Overlay */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 14, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gate-overlay.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .gate-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--accent-green);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .gate-card h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .gate-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .gate-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .gate-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-unlock {
+      background: #272b33;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .btn-unlock.ready {
+      background: var(--accent-green);
+      color: #052e16;
+      cursor: pointer;
+    }
+
+    .gate-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      min-height: 16px;
+    }
+
+    .gate-status.verified {
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .post-gate-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .post-step-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #101318;
+      border: 1px solid #2b313d;
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .post-step-link:hover {
+      border-color: var(--accent-green);
+    }
+
+    .post-step-link.done {
+      border-color: var(--accent-green);
+      color: #86efac;
+    }
+
+    .post-step-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #23272f;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .post-step-link.done .post-step-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--accent-green);
+    }
+
+    /* Header */
+    header {
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 16px;
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-bg);
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-green);
+      text-decoration: none;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 480px) {
+      .logo {
+        font-size: 20px;
+      }
+    }
+
+    /* Search bar */
+    .search-bar {
+      display: none;
+      max-width: 1120px;
+      margin: 12px auto 0;
+    }
+
+    .search-bar.active {
+      display: block;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent-green);
+    }
+
+    /* Sidebar Drawer */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 90;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -270px;
+      width: 260px;
+      height: 100%;
+      background: var(--header-bg);
+      border-right: 1px solid var(--border);
+      z-index: 100;
+      padding: 20px 16px;
+      transition: left 0.2s ease;
+    }
+
+    .drawer.open {
+      left: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 8px;
+    }
+
+    .drawer a,
+    .drawer button.nav-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #d1d5db;
+      text-decoration: none;
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .drawer a:hover,
+    .drawer button.nav-link:hover,
+    .drawer button.nav-link.active {
+      background: var(--card-bg);
+      color: var(--accent-green);
+    }
+
+    /* Main */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 14px 50px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .hero {
+      margin-bottom: 26px;
+    }
+
+    .hero h1 {
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .hero h1 .muted {
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    section {
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .see-all {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-style: italic;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .see-all:hover {
+      color: var(--text-main);
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .hero h1 {
+        font-size: 30px;
+      }
+    }
+
+    .card {
+      background: transparent;
+      position: relative;
+    }
+
+    .thumb-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      margin-bottom: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .thumb-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .thumb-wrapper:hover img {
+      transform: scale(1.03);
+    }
+
+    .badge-top-left {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-icon {
+      background: rgba(0, 0, 0, 0.72);
+      color: #60a5fa;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .badge-stats,
+    .badge-time {
+      position: absolute;
+      bottom: 6px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #f3f4f6;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-stats {
+      left: 6px;
+    }
+
+    .badge-time {
+      right: 6px;
+    }
+
+    .stat-views { color: #facc15; }
+    .stat-likes { color: #f87171; }
+
+    .card-footer-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .category {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--category-blue);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.2px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-main);
+      margin-bottom: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .author {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .author-name {
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .verified {
+      color: #38bdf8;
+      font-size: 10px;
+    }
+
+    .lvl {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #fff;
+      background: #7c3aed;
+    }
+
+    .dots-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .dots-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .dots-btn:hover {
+      background: var(--card-bg);
+      color: #ffffff;
+    }
+
+    .dots-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: 28px;
+      background: #1d2129;
+      border: 1px solid #303744;
+      border-radius: 8px;
+      min-width: 125px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .dots-menu.open {
+      display: block;
+    }
+
+    .dots-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dots-item:hover {
+      background: #2b313d;
+    }
+
+    .dots-item.delete {
+      color: #fca5a5;
+    }
+
+    .dots-item.delete:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger-red);
+    }
+
+    .studio-shell {
+      background: #000000;
+      border: 1px solid #1f242d;
+      border-radius: 14px;
+      padding: 34px 18px;
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .studio-center {
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .studio-heading {
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-create-blue {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 34px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-create-blue:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-create-blue:active {
+      transform: scale(0.97);
+    }
+
+    .creator-panel {
+      display: none;
+      width: 100%;
+      max-width: 540px;
+      background: #0b0d10;
+      border: 1px solid #242933;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .creator-panel.open {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .field label span.opt {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .btn-random {
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #2563eb;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-random:hover {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+
+    .socials-box {
+      border: 1px solid #23272f;
+      background: #060709;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .socials-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--category-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .socials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .socials-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-gallery {
+      background: #111827;
+      color: #60a5fa;
+      border: 1px solid #2563eb;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-gallery:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .input-dark,
+    .textarea-dark,
+    .select-dark {
+      width: 100%;
+      background: #000000;
+      border: 1px solid #2b313d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .textarea-dark {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .input-dark:focus,
+    .textarea-dark:focus,
+    .select-dark:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .preview-box {
+      margin-top: 8px;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #121417;
+      border: 1px solid #23272f;
+      display: none;
+    }
+
+    .preview-box.has-img {
+      display: block;
+    }
+
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .studio-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 780px;
+    }
+
+    .panel-lock-box {
+      max-width: 420px;
+      margin: 20px auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .panel-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 22px;
+      color: var(--accent-green);
+    }
+
+    .stat-box span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .panel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .panel-error {
+      color: #fca5a5;
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .game-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: var(--card-bg);
+      color: #d1d5db;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent-green);
+      color: #052e16;
+      border-color: var(--accent-green);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .modal-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .socials-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .social-tag {
+      background: #101318;
+      border: 1px solid #2b313d;
+      color: #93c5fd;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #4ade80;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+      -webkit-overflow-scrolling: touch;
+      user-select: text;
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-right-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #052e16;
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #272b33;
+      color: var(--text-main);
+    }
+
+    .btn-mail {
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #2563eb;
+    }
+
+    .btn-red {
+      background: var(--danger-red);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111827;
+      border: 1px solid var(--accent-green);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Post Verification Gate (Social steps before opening a script) -->
+  <div class="gate-overlay hidden" id="postGateOverlay" onclick="handlePostGateBackdrop(event)">
+    <div class="gate-card">
+      <div class="gate-badge">Verificación de Publicación</div>
+      <h2 id="postGateTitle">Desbloquea este script</h2>
+      <p id="postGateSubtitle">Completa los pasos de redes del creador y visita YouTube para ver el código.</p>
+
+      <div class="post-gate-steps" id="postGateSteps"></div>
+
+      <button class="gate-btn btn-unlock" id="postUnlockBtn" disabled onclick="unlockPendingPost()">
+        🔒 Ver script
+      </button>
+
+      <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:8px;" type="button" onclick="closePostGate()">
+        Cancelar
+      </button>
+
+      <div class="gate-status" id="postGateStatus">Abre los enlaces de arriba para verificar.</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="nav-left">
+        <button class="icon-btn" aria-label="Menu" onclick="toggleDrawer()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#" class="logo" onclick="event.preventDefault(); switchView('home');">itskS.scripts.games</a>
+      </div>
+      <div class="nav-right">
+        <button class="icon-btn" aria-label="Scroll down" title="Scroll down" onclick="scrollDownAction()">⬇️</button>
+        <button class="icon-btn" aria-label="Search" onclick="toggleSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="Search scripts, games, or creators..." oninput="filterCards()" />
+    </div>
+  </header>
+
+  <!-- Sidebar Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer()"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-header">
+      <span class="logo">itskS.scripts.games</span>
+      <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+    <button class="nav-link active" id="navHome" onclick="switchView('home'); toggleDrawer();">Home</button>
+    <button class="nav-link" id="navNewScript" onclick="switchView('new-script'); toggleDrawer();">New Script</button>
+    <button class="nav-link" id="navGames" onclick="switchView('games'); toggleDrawer();">Games</button>
+    <a href="https://www.youtube.com/@IT_SKAS" target="_blank" rel="noopener noreferrer">YouTube (@IT_SKAS)</a>
+    <button class="nav-link" id="navControlPanel" onclick="openControlPanel(); toggleDrawer();">Control Panel 🔒</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <!-- HOME VIEW -->
+    <div class="view active" id="view-home">
+      <div class="hero">
+        <h1>Create your own scripts <span class="muted">or try</span> 1,000+ different scripts 🔥</h1>
+      </div>
+
+      <section>
+        <div class="section-header">
+          <h2>Newest</h2>
+          <button class="see-all" onclick="switchView('games')">See all</button>
+        </div>
+        <div class="grid" id="newestGrid"></div>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h2>Trending</h2>
+          <button class="see-all" onclick="switchView('games')">See all</button>
+        </div>
+        <div class="grid" id="trendingGrid"></div>
+      </section>
+    </div>
+
+    <!-- NEW SCRIPT VIEW -->
+    <div class="view" id="view-new-script">
+      <div class="studio-shell">
+        <div class="studio-center">
+          <h1 class="studio-heading">Create your own script and publish it</h1>
+          <button class="btn-create-blue" type="button" onclick="toggleCreatorForm()">Create</button>
+        </div>
+
+        <form class="creator-panel" id="creatorPanel" onsubmit="handlePublishSubmit(event)">
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptAuthorName">Name</label>
+              <button type="button" class="btn-random" onclick="applyRandomName()">🎲 Random Names</button>
+            </div>
+            <input type="text" id="scriptAuthorName" class="input-dark" placeholder="Your name or hub name" required />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptEmailInput">Email <span class="opt">(optional)</span></label>
+            </div>
+            <input type="email" id="scriptEmailInput" class="input-dark" placeholder="you@example.com" />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptCodeInput">Script</label>
+            </div>
+            <textarea id="scriptCodeInput" class="textarea-dark" placeholder='loadstring(game:HttpGet("https://..."))()' required></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptImageInput">Image (gallery or HTTPS URL)</label>
+            </div>
+            <input type="file" id="scriptGalleryInput" accept="image/*" style="display: none;" onchange="handleGallerySelect(event)" />
+            <div class="upload-row">
+              <button type="button" class="btn-gallery" onclick="openGalleryPicker()">🖼️ Upload Image</button>
+              <span class="file-name" id="galleryFileName">No image selected</span>
+            </div>
+            <input type="url" id="scriptImageInput" class="input-dark" placeholder="Or paste full image URL (https://...)" oninput="updateImagePreviewFromUrl()" />
+            <div class="preview-box" id="imagePreviewBox">
+              <img id="imagePreviewImg" alt="Preview" onerror="handlePreviewError()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptDescInput">Description <span class="opt">(optional)</span></label>
+            </div>
+            <input type="text" id="scriptDescInput" class="input-dark" placeholder="Auto farm, keyless, fast UI..." />
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="scriptGameSelect">Select game <span class="opt">(required)</span></label>
+            </div>
+            <select id="scriptGameSelect" class="select-dark" required onchange="toggleCustomGameInput()">
+              <option value="" disabled selected>Choose a game...</option>
+              <option value="Roblox Free">Roblox Free</option>
+              <option value="Anime Pixel Legends">Anime Pixel Legends</option>
+              <option value="Steal an Anime Pack">Steal an Anime Pack</option>
+              <option value="Throw an Egg Into Space">Throw an Egg Into Space</option>
+              <option value="Murder Mystery 2">Murder Mystery 2</option>
+              <option value="Blox Fruits">Blox Fruits</option>
+              <option value="Brookhaven RP">Brookhaven RP</option>
+              <option value="Adopt Me!">Adopt Me!</option>
+              <option value="BedWars">BedWars</option>
+              <option value="Pet Simulator 99">Pet Simulator 99</option>
+              <option value="Arsenal">Arsenal</option>
+              <option value="Tower of Hell">Tower of Hell</option>
+              <option value="Others">Others</option>
+            </select>
+            <div class="field-hint">Describe how the game and the game script will be.</div>
+            <div id="customGameWrap" style="display:none;margin-top:8px;">
+              <input type="text" id="customGameName" class="input-dark" placeholder="Type the game name..." />
+            </div>
+          </div>
+
+          <div class="socials-box" id="socialsBox">
+            <div class="socials-title">Social Media <span style="color:#9ca3af;text-transform:none;font-weight:500;">(optional)</span></div>
+            <div class="socials-grid">
+              <input type="text" id="socialTikTok" class="input-dark" placeholder="TikTok username (@user)" />
+              <input type="text" id="socialInstagram" class="input-dark" placeholder="Instagram username (@user)" />
+              <input type="text" id="socialYouTube" class="input-dark" placeholder="YouTube username (@channel)" />
+              <input type="text" id="socialDiscord" class="input-dark" placeholder="Discord username" />
+              <input type="text" id="socialX" class="input-dark" placeholder="X / Twitter username (@user)" />
+              <input type="text" id="socialGitHub" class="input-dark" placeholder="GitHub username" />
+            </div>
+          </div>
+
+          <div class="studio-actions">
+            <button type="button" class="btn btn-secondary" onclick="switchView('home')">Cancel</button>
+            <button type="submit" class="btn btn-blue">Publish Script</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- GAMES VIEW -->
+    <div class="view" id="view-games">
+      <div class="section-header">
+        <h2>Games</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="icon-btn" type="button" onclick="scrollDownAction()" title="Down">⬇️</button>
+          <button class="see-all" onclick="switchView('home')">Back to Home</button>
+        </div>
+      </div>
+      <div class="game-pills" id="gamePills"></div>
+      <div class="grid" id="gamesGrid"></div>
+    </div>
+
+    <!-- CONTROL PANEL VIEW (LOCKED BY CODE) -->
+    <div class="view" id="view-control-panel">
+      <div class="section-header">
+        <h2>Control Panel 🔒</h2>
+        <button class="see-all" onclick="switchView('home')">Back to Home</button>
+      </div>
+
+      <div class="panel-lock-box" id="panelLockBox">
+        <h3 style="margin-bottom:8px;">🔒 Panel bloqueado</h3>
+        <p class="modal-desc">Ingresa el código de acceso para administrar las publicaciones.</p>
+        <input type="password" id="panelCodeInput" class="input-dark" placeholder="Enter access code" onkeydown="if (event.key === 'Enter') unlockControlPanel();" />
+        <div class="panel-error" id="panelCodeError"></div>
+        <button type="button" class="btn btn-blue" style="width:100%;justify-content:center;" onclick="unlockControlPanel()">Unlock Control Panel</button>
+      </div>
+
+      <div class="panel-card" id="panelUnlockedContent" style="display:none;">
+        <div class="modal-actions">
+          <div>
+            <h3>Panel de Control Activo</h3>
+            <div class="modal-meta">Acceso verificado</div>
+          </div>
+          <div class="modal-right-actions">
+            <button type="button" class="btn btn-secondary" onclick="lockControlPanel()">🔒 Lock</button>
+            <button type="button" class="btn btn-red" onclick="clearAllScripts()">Delete All</button>
+          </div>
+        </div>
+
+        <div class="panel-stats">
+          <div class="stat-box">
+            <strong id="panelTotalCount">0</strong>
+            <span>Published Scripts</span>
+          </div>
+          <div class="stat-box">
+            <strong id="panelSocialCount">0</strong>
+            <span>With Social Media</span>
+          </div>
+        </div>
+
+        <div class="panel-list" id="panelScriptsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Script -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="socials-tags" id="modalSocials"></div>
+      <div class="code-box" id="modalCode"></div>
+      <div class="modal-actions">
+        <a class="btn btn-mail" id="modalMailBtn" href="#" style="display: none;">✉️ Email</a>
+        <div class="modal-right-actions">
+          <button class="btn btn-secondary" onclick="forceClose()">Close</button>
+          <button class="btn btn-primary" onclick="copyCode()" id="copyBtn">Copy Script</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Advertencia Redes Sociales -->
+  <div class="modal-backdrop" id="socialWarningBackdrop" onclick="closeSocialWarning(event)">
+    <div class="modal">
+      <h3>⚠️ Advertencia</h3>
+      <p class="modal-desc" style="margin-top:8px;">
+        No has rellenado tu formulario de tus redes sociales.
+      </p>
+      <div class="modal-actions" style="justify-content:flex-end;">
+        <div class="modal-right-actions">
+          <button class="btn btn-red" type="button" onclick="fillSocialFormFromWarning()">Quiero llenar mi formulario</button>
+          <button class="btn btn-primary" type="button" onclick="publishFreeAnyway()">Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://chpontnfiqijuubdgfic.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_EGadUj9A_zeD_xx1W-9SlQ_wqvb_wpX";
+
+    const POSTS_STORAGE_KEY = "itsks_published_scripts_v4";
+    const UNLOCKED_POSTS_KEY = "itsks_unlocked_posts_v1";
+    const GATE_PROGRESS_KEY = "itsks_post_gate_progress_v1";
+    const CREATOR_ID_KEY = "itsks_creator_device_id";
+    const CONTROL_PANEL_CODE = "FREE863399";
+    const DEFAULT_YT_URL = "https://www.youtube.com/@IT_SKAS?sub_confirmation=1";
+
+    let currentView = "home";
+    let selectedGameFilter = "JUEGOS";
+    let uploadedImageDataUrl = "";
+    let pendingScriptDraft = null;
+    let panelUnlocked = false;
+
+    let pendingPostGateId = null;
+    let pendingPostSteps = [];
+    let completedPostStepKeys = new Set();
+
+    const randomCoolNames = [
+      "ShadowPulse", "NeonVoidHub", "HyperFlux", "ZeroGravityX", "PhantomCore",
+      "CyberNovaHub", "EclipseLua", "VenomDrift", "ApexGridHub", "NightfallX"
+    ];
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeImageUrl(url) {
+      const trimmed = String(url ?? "").trim();
+      if (!trimmed) return "";
+      if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(trimmed)) return trimmed;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" ? parsed.href : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function sanitizeEmail(email) {
+      const trimmed = String(email ?? "").trim();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : "";
+    }
+
+    function cleanHandle(val) {
+      return String(val ?? "").trim().replace(/^@+/, "");
+    }
+
+    function buildSocialUrl(platform, rawValue) {
+      const val = String(rawValue ?? "").trim();
+      if (!val) return "";
+      if (/^https?:\/\//i.test(val)) {
+        try {
+          const u = new URL(val);
+          return u.protocol === "https:" ? u.href : "";
+        } catch (e) {
+          return "";
+        }
+      }
+      const handle = cleanHandle(val);
+      if (!handle) return "";
+      switch (platform) {
+        case "youtube":
+          return `https://www.youtube.com/@${encodeURIComponent(handle)}?sub_confirmation=1`;
+        case "tiktok":
+          return `https://www.tiktok.com/@${encodeURIComponent(handle)}`;
+        case "instagram":
+          return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+        case "x":
+          return `https://x.com/${encodeURIComponent(handle)}`;
+        case "github":
+          return `https://github.com/${encodeURIComponent(handle)}`;
+        case "discord":
+          return `https://discord.com/users/${encodeURIComponent(handle)}`;
+        default:
+          return "";
+      }
+    }
+
+    function getPostVerificationSteps(item) {
+      const s = item?.socials || {};
+      const steps = [];
+      const order = [
+        ["youtube", "YouTube"],
+        ["tiktok", "TikTok"],
+        ["instagram", "Instagram"],
+        ["x", "X / Twitter"],
+        ["github", "GitHub"],
+        ["discord", "Discord"]
+      ];
+
+      for (const [key, label] of order) {
+        const raw = String(s[key] || "").trim();
+        if (!raw) continue;
+        const url = buildSocialUrl(key, raw);
+        steps.push({
+          key,
+          label: `${label} (${raw})`,
+          url: url || DEFAULT_YT_URL
+        });
+      }
+
+      if (steps.length > 0 && !steps.some((st) => st.key === "youtube")) {
+        steps.push({
+          key: "youtube_default",
+          label: "YouTube (@IT_SKAS)",
+          url: DEFAULT_YT_URL
+        });
+      }
+
+      return steps;
+    }
+
+    function loadUnlockedPosts() {
+      try {
+        const raw = localStorage.getItem(UNLOCKED_POSTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveUnlockedPost(id) {
+      const set = loadUnlockedPosts();
+      set.add(id);
+      try {
+        localStorage.setItem(UNLOCKED_POSTS_KEY, JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
+    function saveGateProgress() {
+      try {
+        if (!pendingPostGateId) {
+          localStorage.removeItem(GATE_PROGRESS_KEY);
+          return;
+        }
+        localStorage.setItem(
+          GATE_PROGRESS_KEY,
+          JSON.stringify({
+            postId: pendingPostGateId,
+            doneKeys: [...completedPostStepKeys]
+          })
+        );
+      } catch (e) {}
+    }
+
+    function loadGateProgress() {
+      try {
+        const raw = localStorage.getItem(GATE_PROGRESS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearGateProgress() {
+      try { localStorage.removeItem(GATE_PROGRESS_KEY); } catch (e) {}
+    }
+
+    function getCreatorId() {
+      let id = "";
+      try {
+        id = localStorage.getItem(CREATOR_ID_KEY) || "";
+        if (!id) {
+          id = "creator_" + Math.random().toString(36).slice(2, 11);
+          localStorage.setItem(CREATOR_ID_KEY, id);
+        }
+      } catch (e) {
+        id = "creator_session";
+      }
+      return id;
+    }
+
+    const myCreatorId = getCreatorId();
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function scrollDownAction() {
+      if (currentView === "new-script") {
+        const panel = document.getElementById("creatorPanel");
+        if (!panel.classList.contains("open")) panel.classList.add("open");
+        panel.scrollIntoView({ behavior: "smooth", block: "end" });
+        return;
+      }
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function loadSavedScripts() {
+      try {
+        const raw = localStorage.getItem(POSTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScripts(list) {
+      try {
+        localStorage.setItem(POSTS_STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        alert("No se pudo guardar en este navegador (posible límite de espacio por imagen).");
+        return false;
+      }
+    }
+
+    function hasSupabaseConfig() {
+      return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
+    }
+
+    function supabaseHeaders(extra = {}) {
+      return {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        ...extra
+      };
+    }
+
+    async function fetchScriptsFromSupabase() {
+      if (!hasSupabaseConfig()) return null;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/scripts?select=*&order=created_at.desc`,
+          { headers: supabaseHeaders() }
+        );
+        if (!res.ok) throw new Error("Supabase GET failed");
+        const rows = await res.json();
+        return rows.map((r) => ({
+          id: r.id,
+          ownerId: r.owner_id,
+          section: r.section,
+          category: r.category,
+          title: r.title,
+          description: r.description || "",
+          email: r.email || "",
+          socials: r.socials || {},
+          author: r.author,
+          verified: Boolean(r.verified),
+          level: r.level ?? 1,
+          views: r.views ?? "1",
+          likes: r.likes ?? "0",
+          time: r.time ?? "just now",
+          img: r.img,
+          code: r.code
+        }));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function insertScriptToSupabase(item) {
+      if (!hasSupabaseConfig()) return false;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/scripts`, {
+          method: "POST",
+          headers: supabaseHeaders({
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          }),
+          body: JSON.stringify({
+            id: item.id,
+            owner_id: item.ownerId,
+            section: item.section,
+            category: item.category,
+            title: item.title,
+            description: item.description || "",
+            email: item.email || "",
+            socials: item.socials || {},
+            author: item.author,
+            verified: Boolean(item.verified),
+            level: item.level ?? 1,
+            views: item.views ?? "1",
+            likes: item.likes ?? "0",
+            time: item.time ?? "just now",
+            img: item.img,
+            code: item.code
+          })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function deleteScriptFromSupabase(id) {
+      if (!hasSupabaseConfig()) return false;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/scripts?id=eq.${encodeURIComponent(id)}`,
+          {
+            method: "DELETE",
+            headers: supabaseHeaders()
+          }
+        );
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function clearAllScriptsFromSupabase() {
+      if (!hasSupabaseConfig()) return false;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/scripts?id=neq.__none__`,
+          {
+            method: "DELETE",
+            headers: supabaseHeaders()
+          }
+        );
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let scripts = loadSavedScripts();
+
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+
+      document.getElementById("navHome").classList.toggle("active", viewName === "home");
+      document.getElementById("navNewScript").classList.toggle("active", viewName === "new-script");
+      document.getElementById("navGames").classList.toggle("active", viewName === "games");
+      document.getElementById("navControlPanel").classList.toggle("active", viewName === "control-panel");
+
+      if (viewName === "games") renderGamesView();
+      if (viewName === "control-panel") syncControlPanelView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleCustomGameInput() {
+      const val = document.getElementById("scriptGameSelect").value;
+      document.getElementById("customGameWrap").style.display = val === "Others" ? "block" : "none";
+    }
+
+    function openControlPanel() {
+      switchView("control-panel");
+      if (!panelUnlocked) {
+        const input = document.getElementById("panelCodeInput");
+        input.value = "";
+        document.getElementById("panelCodeError").textContent = "";
+        input.focus();
+      }
+    }
+
+    function syncControlPanelView() {
+      const lockBox = document.getElementById("panelLockBox");
+      const content = document.getElementById("panelUnlockedContent");
+      lockBox.style.display = panelUnlocked ? "none" : "block";
+      content.style.display = panelUnlocked ? "block" : "none";
+
+      if (!panelUnlocked) return;
+
+      const withSocials = scripts.filter((s) => hasAnySocial(s.socials || {})).length;
+      document.getElementById("panelTotalCount").textContent = String(scripts.length);
+      document.getElementById("panelSocialCount").textContent = String(withSocials);
+
+      const listEl = document.getElementById("panelScriptsList");
+      if (scripts.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No hay publicaciones guardadas.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = scripts
+        .map(
+          (item) => `
+          <div class="panel-row">
+            <div style="min-width:0;">
+              <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title)}</strong>
+              <span style="font-size:11px;color:#9ca3af;">by ${escapeHtml(item.author)} • ${escapeHtml(item.time)}</span>
+            </div>
+            <button type="button" class="btn btn-red" onclick="adminDeleteScript('${escapeHtml(item.id)}')">Delete</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function unlockControlPanel() {
+      const code = document.getElementById("panelCodeInput").value.trim();
+      if (code === CONTROL_PANEL_CODE) {
+        panelUnlocked = true;
+        document.getElementById("panelCodeError").textContent = "";
+        syncControlPanelView();
+        showToast("Control Panel desbloqueado");
+      } else {
+        document.getElementById("panelCodeError").textContent = "Código incorrecto.";
+      }
+    }
+
+    function lockControlPanel() {
+      panelUnlocked = false;
+      syncControlPanelView();
+      showToast("Control Panel bloqueado");
+    }
+
+    async function adminDeleteScript(id) {
+      scripts = scripts.filter((s) => s.id !== id);
+      saveScripts(scripts);
+      await deleteScriptFromSupabase(id);
+      render(scripts);
+      syncControlPanelView();
+      showToast("Publicación eliminada");
+    }
+
+    async function clearAllScripts() {
+      scripts = [];
+      saveScripts(scripts);
+      await clearAllScriptsFromSupabase();
+      render(scripts);
+      syncControlPanelView();
+      showToast("Todas las publicaciones eliminadas");
+    }
+
+    function toggleCreatorForm() {
+      const panel = document.getElementById("creatorPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        document.getElementById("scriptAuthorName").focus();
+      }
+    }
+
+    function applyRandomName() {
+      const pick = randomCoolNames[Math.floor(Math.random() * randomCoolNames.length)];
+      document.getElementById("scriptAuthorName").value = pick;
+    }
+
+    function openGalleryPicker() {
+      document.getElementById("scriptGalleryInput").click();
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleGallerySelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      document.getElementById("galleryFileName").textContent = file.name;
+      compressImageFile(file, (dataUrl) => {
+        uploadedImageDataUrl = dataUrl;
+        document.getElementById("scriptImageInput").value = "";
+        showPreview(uploadedImageDataUrl);
+      });
+    }
+
+    function updateImagePreviewFromUrl() {
+      const rawUrl = document.getElementById("scriptImageInput").value.trim();
+      const safeUrl = sanitizeImageUrl(rawUrl);
+      if (safeUrl) {
+        uploadedImageDataUrl = "";
+        document.getElementById("galleryFileName").textContent = "Using HTTPS image URL";
+        showPreview(safeUrl);
+      } else if (!uploadedImageDataUrl) {
+        hidePreview();
+      }
+    }
+
+    function handlePreviewError() {
+      hidePreview();
+      showToast("No se pudo cargar la imagen");
+    }
+
+    function showPreview(src) {
+      const box = document.getElementById("imagePreviewBox");
+      const img = document.getElementById("imagePreviewImg");
+      img.src = src;
+      box.classList.add("has-img");
+    }
+
+    function hidePreview() {
+      const box = document.getElementById("imagePreviewBox");
+      const img = document.getElementById("imagePreviewImg");
+      img.removeAttribute("src");
+      box.classList.remove("has-img");
+    }
+
+    function collectSocials() {
+      return {
+        tiktok: document.getElementById("socialTikTok").value.trim(),
+        instagram: document.getElementById("socialInstagram").value.trim(),
+        youtube: document.getElementById("socialYouTube").value.trim(),
+        discord: document.getElementById("socialDiscord").value.trim(),
+        x: document.getElementById("socialX").value.trim(),
+        github: document.getElementById("socialGitHub").value.trim()
+      };
+    }
+
+    function hasAnySocial(socials) {
+      return Object.values(socials).some((v) => Boolean(v));
+    }
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      const authorName = document.getElementById("scriptAuthorName").value.trim();
+      const email = sanitizeEmail(document.getElementById("scriptEmailInput").value);
+      const code = document.getElementById("scriptCodeInput").value;
+      const urlInput = sanitizeImageUrl(document.getElementById("scriptImageInput").value);
+      const img = uploadedImageDataUrl || urlInput;
+      const desc = document.getElementById("scriptDescInput").value.trim();
+      const gameChoice = document.getElementById("scriptGameSelect").value;
+      const customGame = document.getElementById("customGameName").value.trim();
+      const selectedGame = gameChoice === "Others" ? (customGame || "Others") : gameChoice;
+      const socials = collectSocials();
+
+      if (!authorName || !code.trim() || !img || !gameChoice) {
+        alert("Completa tu nombre, el script, una imagen válida (HTTPS o galería) y selecciona un juego.");
+        return;
+      }
+
+      const draft = {
+        id: "post_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        ownerId: myCreatorId,
+        section: "newest",
+        category: selectedGame.toUpperCase(),
+        title: desc ? `${authorName} — ${desc}` : `${authorName} | ${selectedGame}`,
+        description: desc,
+        email,
+        socials,
+        author: authorName,
+        verified: true,
+        level: 1,
+        views: "1",
+        likes: "0",
+        time: "just now",
+        img,
+        code
+      };
+
+      if (!hasAnySocial(socials)) {
+        pendingScriptDraft = draft;
+        document.getElementById("socialWarningBackdrop").classList.add("open");
+        return;
+      }
+
+      commitPublish(draft);
+    }
+
+    function closeSocialWarning(e) {
+      if (e.target.id === "socialWarningBackdrop") {
+        document.getElementById("socialWarningBackdrop").classList.remove("open");
+      }
+    }
+
+    function fillSocialFormFromWarning() {
+      pendingScriptDraft = null;
+      document.getElementById("socialWarningBackdrop").classList.remove("open");
+      document.getElementById("socialsBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("socialTikTok").focus();
+    }
+
+    function publishFreeAnyway() {
+      if (!pendingScriptDraft) return;
+      const draft = pendingScriptDraft;
+      pendingScriptDraft = null;
+      document.getElementById("socialWarningBackdrop").classList.remove("open");
+      commitPublish(draft);
+    }
+
+    async function commitPublish(draft) {
+      const nextList = [draft, ...scripts];
+      if (!saveScripts(nextList)) return;
+      scripts = nextList;
+
+      const synced = await insertScriptToSupabase(draft);
+
+      const form = document.getElementById("creatorPanel");
+      form.reset();
+      uploadedImageDataUrl = "";
+      document.getElementById("galleryFileName").textContent = "No image selected";
+      document.getElementById("customGameWrap").style.display = "none";
+      hidePreview();
+      form.classList.remove("open");
+      selectedGameFilter = "JUEGOS";
+      render(scripts);
+      switchView("home");
+      showToast(synced ? "Script publicado en Supabase" : "Script guardado local (revisa Supabase)");
+    }
+
+    function toggleDotsMenu(e, menuId) {
+      e.stopPropagation();
+      document.querySelectorAll(".dots-menu.open").forEach((m) => {
+        if (m.id !== menuId) m.classList.remove("open");
+      });
+      const menu = document.getElementById(menuId);
+      if (menu) menu.classList.toggle("open");
+    }
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".dots-menu.open").forEach((m) => m.classList.remove("open"));
+    });
+
+    function shareScriptCard(e, id) {
+      e.stopPropagation();
+      const item = scripts.find((s) => s.id === id);
+      if (!item) return;
+      const shareText = `${item.title} — itskS.scripts.games`;
+      const shareUrl = window.location.href;
+
+      if (navigator.share) {
+        navigator.share({ title: item.title, text: shareText, url: shareUrl }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+        showToast("Enlace copiado");
+      }
+      document.querySelectorAll(".dots-menu.open").forEach((m) => m.classList.remove("open"));
+    }
+
+    async function deleteScriptCard(e, id) {
+      e.stopPropagation();
+      const item = scripts.find((s) => s.id === id);
+      if (!item || item.ownerId !== myCreatorId) return;
+
+      scripts = scripts.filter((s) => s.id !== id);
+      saveScripts(scripts);
+      await deleteScriptFromSupabase(id);
+      render(scripts);
+      if (currentView === "games") renderGamesView();
+      if (panelUnlocked) syncControlPanelView();
+      showToast("Script eliminado");
+    }
+
+    function buildCard(item) {
+      const verifiedHTML = item.verified ? `<span class="verified">✔</span>` : "";
+      const isOwner = item.ownerId === myCreatorId;
+      const safeId = escapeHtml(item.id);
+      const menuId = `dots-${safeId}`;
+      const safeImg = sanitizeImageUrl(item.img);
+      const deleteBtnHTML = isOwner
+        ? `<button type="button" class="dots-item delete" onclick="deleteScriptCard(event, '${safeId}')">🗑️ Delete</button>`
+        : "";
+
+      return `
+        <article class="card">
+          <div class="thumb-wrapper" onclick="openModal('${safeId}')">
+            ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+            <div class="badge-top-left">
+              <span class="mini-icon">LUA</span>
+            </div>
+            <div class="badge-stats">
+              <span class="stat-views">◉ ${escapeHtml(item.views)}</span>
+              <span class="stat-likes">♥ ${escapeHtml(item.likes)}</span>
+            </div>
+            <div class="badge-time">${escapeHtml(item.time)}</div>
+          </div>
+          <div class="card-footer-row">
+            <div class="card-info" onclick="openModal('${safeId}')">
+              <div class="category">${escapeHtml(item.category)}</div>
+              <div class="card-title">${escapeHtml(item.title)}</div>
+              <div class="author">
+                by <span class="author-name">${escapeHtml(item.author)}</span>
+                ${verifiedHTML}
+                <span class="lvl">${escapeHtml(item.level)}</span>
+              </div>
+            </div>
+            <div class="dots-wrapper">
+              <button type="button" class="dots-btn" aria-label="Options" onclick="toggleDotsMenu(event, '${menuId}')">⋮</button>
+              <div class="dots-menu" id="${menuId}">
+                <button type="button" class="dots-item" onclick="shareScriptCard(event, '${safeId}')">🔗 Share</button>
+                ${deleteBtnHTML}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEmpty(container, text) {
+      container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">${escapeHtml(text)}</div>`;
+    }
+
+    function render(list) {
+      const newest = document.getElementById("newestGrid");
+      const trending = document.getElementById("trendingGrid");
+      newest.innerHTML = "";
+      trending.innerHTML = "";
+
+      const newestItems = list.filter((item) => item.section === "newest");
+      const trendingItems = list.filter((item) => item.section !== "newest");
+
+      if (newestItems.length === 0) {
+        renderEmpty(newest, "No scripts published yet. Go to New Script to publish one.");
+      } else {
+        newest.innerHTML = newestItems.map((item) => buildCard(item)).join("");
+      }
+
+      if (trendingItems.length === 0) {
+        renderEmpty(trending, "No trending scripts yet.");
+      } else {
+        trending.innerHTML = trendingItems.map((item) => buildCard(item)).join("");
+      }
+    }
+
+    function renderGamesView() {
+      const categories = ["JUEGOS", ...new Set(scripts.map((s) => s.category))];
+      const pillsEl = document.getElementById("gamePills");
+      pillsEl.innerHTML = categories
+        .map(
+          (cat) => `
+          <button class="pill ${selectedGameFilter === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}" onclick="selectGameFilter(this.dataset.cat)">
+            ${escapeHtml(cat)}
+          </button>
+        `
+        )
+        .join("");
+
+      const filtered =
+        selectedGameFilter === "JUEGOS"
+          ? scripts
+          : scripts.filter((s) => s.category === selectedGameFilter);
+
+      const grid = document.getElementById("gamesGrid");
+      if (filtered.length === 0) {
+        renderEmpty(grid, "No scripts in this category yet.");
+      } else {
+        grid.innerHTML = filtered.map((item) => buildCard(item)).join("");
+      }
+    }
+
+    function selectGameFilter(cat) {
+      selectedGameFilter = cat;
+      renderGamesView();
+    }
+
+    function toggleSearch() {
+      const bar = document.getElementById("searchBar");
+      bar.classList.toggle("active");
+      if (bar.classList.contains("active")) {
+        document.getElementById("searchInput").focus();
+      }
+    }
+
+    function toggleDrawer() {
+      document.getElementById("drawer").classList.toggle("open");
+      document.getElementById("drawerBackdrop").classList.toggle("open");
+    }
+
+    function filterCards() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = scripts.filter(
+        (s) =>
+          s.title.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q) ||
+          s.author.toLowerCase().includes(q) ||
+          (s.description && s.description.toLowerCase().includes(q))
+      );
+      render(filtered);
+      if (currentView === "games") {
+        const grid = document.getElementById("gamesGrid");
+        if (filtered.length === 0) {
+          renderEmpty(grid, "No matching scripts.");
+        } else {
+          grid.innerHTML = filtered.map((item) => buildCard(item)).join("");
+        }
+      }
+    }
+
+    function openPostGate(item, restoredDoneKeys = null) {
+      pendingPostGateId = item.id;
+      pendingPostSteps = getPostVerificationSteps(item);
+      completedPostStepKeys = new Set(Array.isArray(restoredDoneKeys) ? restoredDoneKeys : []);
+      saveGateProgress();
+
+      document.getElementById("postGateTitle").textContent = `Verifica para ver: ${item.author}`;
+      document.getElementById("postGateSubtitle").textContent =
+        "Completa los pasos de redes sociales y entra a YouTube para desbloquear el script.";
+
+      renderPostGateSteps();
+      document.getElementById("postGateOverlay").classList.remove("hidden");
+      document.body.classList.add("locked");
+    }
+
+    function renderPostGateSteps() {
+      const container = document.getElementById("postGateSteps");
+      container.innerHTML = pendingPostSteps
+        .map((step, idx) => {
+          const isDone = completedPostStepKeys.has(step.key);
+          return `
+            <a
+              class="post-step-link ${isDone ? "done" : ""}"
+              href="${escapeHtml(step.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="completePostGateStep('${escapeHtml(step.key)}')"
+            >
+              <span>${idx + 1}. ${escapeHtml(step.label)}</span>
+              <span class="post-step-badge">${isDone ? "✓ Verificado" : "Abrir"}</span>
+            </a>
+          `;
+        })
+        .join("");
+
+      const allDone =
+        pendingPostSteps.length > 0 &&
+        pendingPostSteps.every((st) => completedPostStepKeys.has(st.key));
+
+      const btn = document.getElementById("postUnlockBtn");
+      const status = document.getElementById("postGateStatus");
+
+      if (allDone) {
+        btn.disabled = false;
+        btn.classList.add("ready");
+        btn.textContent = "✅ Verificado • Ver script";
+        status.textContent = "¡Listo! Ya puedes entrar al script.";
+        status.classList.add("verified");
+      } else {
+        btn.disabled = true;
+        btn.classList.remove("ready");
+        btn.textContent = "🔒 Ver script";
+        status.textContent = `Completados: ${completedPostStepKeys.size}/${pendingPostSteps.length}`;
+        status.classList.remove("verified");
+      }
+    }
+
+    function completePostGateStep(key) {
+      completedPostStepKeys.add(key);
+      saveGateProgress();
+      renderPostGateSteps();
+    }
+
+    function unlockPendingPost() {
+      const id = pendingPostGateId;
+      if (!id) return;
+      const allDone =
+        pendingPostSteps.length > 0 &&
+        pendingPostSteps.every((st) => completedPostStepKeys.has(st.key));
+      if (!allDone) return;
+
+      saveUnlockedPost(id);
+      clearGateProgress();
+      closePostGate();
+      showModalDirect(id);
+    }
+
+    function closePostGate() {
+      pendingPostGateId = null;
+      pendingPostSteps = [];
+      completedPostStepKeys = new Set();
+      clearGateProgress();
+      document.getElementById("postGateOverlay").classList.add("hidden");
+      document.body.classList.remove("locked");
+    }
+
+    function handlePostGateBackdrop(e) {
+      if (e.target.id === "postGateOverlay") closePostGate();
+    }
+
+    function showModalDirect(id) {
+      const item = scripts.find((s) => s.id === id);
+      if (!item) return;
+
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalMeta").textContent = `${item.category} • by ${item.author} • ${item.time}`;
+
+      const descEl = document.getElementById("modalDesc");
+      descEl.textContent = item.description || "";
+      descEl.style.display = item.description ? "block" : "none";
+
+      const socialsEl = document.getElementById("modalSocials");
+      const s = item.socials || {};
+      const labels = [
+        ["TikTok", s.tiktok],
+        ["Instagram", s.instagram],
+        ["YouTube", s.youtube],
+        ["Discord", s.discord],
+        ["X", s.x],
+        ["GitHub", s.github]
+      ].filter(([, val]) => Boolean(val));
+
+      if (labels.length > 0) {
+        socialsEl.innerHTML = labels
+          .map(([k, v]) => `<span class="social-tag">${escapeHtml(k)}: ${escapeHtml(v)}</span>`)
+          .join("");
+        socialsEl.style.display = "flex";
+      } else {
+        socialsEl.innerHTML = "";
+        socialsEl.style.display = "none";
+      }
+
+      const mailBtn = document.getElementById("modalMailBtn");
+      const safeEmail = sanitizeEmail(item.email);
+      if (safeEmail) {
+        mailBtn.href = `mailto:${encodeURIComponent(safeEmail)}?subject=${encodeURIComponent("Script: " + item.title)}`;
+        mailBtn.style.display = "inline-flex";
+      } else {
+        mailBtn.style.display = "none";
+      }
+
+      document.getElementById("modalCode").textContent = item.code;
+      document.getElementById("copyBtn").textContent = "Copy Script";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function openModal(id) {
+      const item = scripts.find((s) => s.id === id);
+      if (!item) return;
+
+      const steps = getPostVerificationSteps(item);
+      const unlockedSet = loadUnlockedPosts();
+      if (steps.length > 0 && !unlockedSet.has(id)) {
+        const savedProg = loadGateProgress();
+        const restored = savedProg && savedProg.postId === id ? savedProg.doneKeys : null;
+        openPostGate(item, restored);
+        return;
+      }
+
+      showModalDirect(id);
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "modalBackdrop") forceClose();
+    }
+
+    function forceClose() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function copyCode() {
+      const code = document.getElementById("modalCode").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          document.getElementById("copyBtn").textContent = "Copied!";
+        });
+      }
+    }
+
+    function restoreGateIfNeeded() {
+      const savedProg = loadGateProgress();
+      if (!savedProg || !savedProg.postId) return;
+      const item = scripts.find((s) => s.id === savedProg.postId);
+      if (!item) return;
+      if (loadUnlockedPosts().has(item.id)) {
+        clearGateProgress();
+        return;
+      }
+      const steps = getPostVerificationSteps(item);
+      if (steps.length > 0) {
+        openPostGate(item, savedProg.doneKeys);
+      }
+    }
+
+    window.addEventListener("pageshow", () => {
+      if (pendingPostGateId) renderPostGateSteps();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && pendingPostGateId) renderPostGateSteps();
+    });
+
+    render(scripts);
+    restoreGateIfNeeded();
+
+    fetchScriptsFromSupabase().then((remote) => {
+      if (Array.isArray(remote)) {
+        scripts = remote;
+        saveScripts(scripts);
+        render(scripts);
+        if (currentView === "games") renderGamesView();
+        if (panelUnlocked) syncControlPanelView();
+      }
+    });
+  </script>
+</body>
+</html>
